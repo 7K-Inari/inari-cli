@@ -12,8 +12,18 @@
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,
       "extra-files": [
-        "../extension.yaml"
-      ]
+        {
+          "type": "generic",
+          "path": "/extension.yaml"
+        },
+        {
+          "type": "yaml",
+          "path": "/.hiroba.yaml",
+          "jsonpath": "$.components.extension.version"
+        }
+      ],
+      "component": "extension",
+      "include-v-in-tag": false
     }
   }
 }

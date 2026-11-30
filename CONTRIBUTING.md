@@ -40,20 +40,20 @@ No PDF, email, or manual `Signed-off-by` workflow is required. Maintainers can u
 
 ## Hiroba scaffold verification
 
-Run the complete 128-combination golden matrix and all CLI tests:
+Run the complete 256-combination golden matrix (four types × two required archetypes × 32 component masks) and all CLI tests:
 
 ```sh
 go test ./internal/hiroba
 go test ./...
 ```
 
-Golden files contain every path, mode, and byte. Update them only after an intentional contract change:
+Golden files contain every path, mode, and byte. Update all 256 only after an intentional contract change and canonical matrix preparation; never hand-edit generated JSON:
 
 ```sh
 HIROBA_UPDATE_GOLDEN=1 go test ./internal/hiroba -run TestScaffoldFullMatrixGolden
 ```
 
-To regenerate embedded index/release metadata with the canonical workflows implementation, set `HIROBA_WORKFLOWS_DIR` to the reviewed checkout containing `.venv` and run:
+To regenerate embedded index/release metadata with the canonical workflows implementation, set `HIROBA_WORKFLOWS_DIR` to a clean reviewed checkout containing a prepared `.venv` and run the command below. The P1 identity migration pins signed producer `4c3bc67f00b05025c55c0ca9efee0aa01f3afef5` (`v2.2.0`); confirm `git -C "$HIROBA_WORKFLOWS_DIR" rev-parse HEAD` prints exactly that commit before preparation. Preparation materializes all 256 matrix directories, including the 128 stack-specific directories; do not hand-delete them or selectively rewrite generated files.
 
 ```sh
 HIROBA_PREPARE_MATRIX=1 HIROBA_WORKFLOWS_DIR=/path/to/workflows go test ./internal/hiroba -run TestPrepareCanonicalMatrix
@@ -71,11 +71,21 @@ Before merging a production-pin update, check out the exact signed target commit
 HIROBA_VERIFY_MATRIX=1 HIROBA_REQUIRE_PRODUCTION_PIN=1 HIROBA_WORKFLOWS_DIR=/path/to/workflows go test ./internal/hiroba -run TestVerifyWorkflowMatrix -count=1 -timeout=30m
 ```
 
-The workflows checkout must support the reviewed `releaseComponents` candidate contract. Run its complete release-plan matrix and workflow-contract tests from that checkout:
+The workflows checkout must support the reviewed `releaseComponents` candidate contract. Run its separate 128-case release-plan matrix and workflow-contract tests from that checkout; this producer-128 evidence is distinct from, and not a substitute for, the CLI's 256-tree verification:
 
 ```sh
 cd "$HIROBA_WORKFLOWS_DIR"
 .venv/bin/python -m unittest tests.unit.test_full_matrix_release_plan tests.unit.test_workflow_contracts
+cd -
+```
+
+Run the producer's dedicated legacy/global-collision tests and its real non-publishing release-please 17.6.0 contract suite as additional evidence. The locked npm install disables scripts and the harness uses only local files and injected read-only APIs:
+
+```sh
+cd "$HIROBA_WORKFLOWS_DIR"
+.venv/bin/python -m unittest tests.unit.test_legacy_release_identity
+npm ci --prefix tests/release-please-contract --ignore-scripts --no-audit --no-fund
+make test-release-please
 cd -
 ```
 

@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -38,6 +39,78 @@ func TestExternalMatrixDocumentsExplicitTimeout(t *testing.T) {
 	if count := strings.Count(string(data), "-timeout=30m"); count < 2 {
 		t.Fatalf("external matrix commands must include an explicit 30m timeout; found %d", count)
 	}
+}
+
+func replaceFixtureText(t *testing.T, fixture, name, old, new string) {
+	t.Helper()
+	path := filepath.Join(fixture, filepath.FromSlash(name))
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if count := strings.Count(string(data), old); count != 1 {
+		t.Fatalf("%s contains %q %d times, want exactly once", name, old, count)
+	}
+	if err := os.WriteFile(path, []byte(strings.Replace(string(data), old, new, 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func assertSyncRejectedWithoutWrites(t *testing.T, workflows, python, fixture, expectedError string) {
+	t.Helper()
+	before := readTree(t, fixture)
+	command := exec.Command(python, filepath.Join(workflows, "scripts", "sync-release-please-config.py"), "--root", fixture)
+	output, err := command.CombinedOutput()
+	if err == nil {
+		t.Fatalf("unsafe release identities unexpectedly synchronized:\n%s", output)
+	}
+	if !strings.Contains(string(output), expectedError) {
+		t.Fatalf("release identity error does not contain %q:\n%s", expectedError, output)
+	}
+	if after := readTree(t, fixture); !reflect.DeepEqual(after, before) {
+		t.Fatal("rejected release identities partially rewrote the generated repository")
+	}
+}
+
+func verifyReleaseIdentityNegatives(t *testing.T, workflows, python string) {
+	t.Helper()
+	for _, collision := range []string{"legacy-chart-package", "explicit-package-template"} {
+		for _, differentVersions := range []bool{false, true} {
+			t.Run(fmt.Sprintf("negative-release-identity/%s/different-versions=%t", collision, differentVersions), func(t *testing.T) {
+				opts := matrixOptions("app", 15, "non-stack")
+				fixture := filepath.Join(t.TempDir(), opts.Name)
+				if err := Scaffold(fixture, opts); err != nil {
+					t.Fatal(err)
+				}
+				switch collision {
+				case "legacy-chart-package":
+					replaceFixtureText(t, fixture, ".hiroba.yaml", "  packages/matrix-app: package-matrix-app\n", "")
+					replaceFixtureText(t, fixture, ".hiroba.yaml", "  charts/matrix-app: chart-matrix-app\n", "")
+				case "explicit-package-template":
+					replaceFixtureText(t, fixture, ".hiroba.yaml", "packages/matrix-app: package-matrix-app", "packages/matrix-app: shared")
+					replaceFixtureText(t, fixture, ".hiroba.yaml", "templates/matrix-app: template-matrix-app", "templates/matrix-app: shared")
+				}
+				if differentVersions {
+					versionedFile := "charts/matrix-app/Chart.yaml"
+					if collision == "explicit-package-template" {
+						versionedFile = "templates/matrix-app/template.yaml"
+					}
+					replaceFixtureText(t, fixture, versionedFile, "version: 0.1.0", "version: 0.2.0")
+				}
+				assertSyncRejectedWithoutWrites(t, workflows, python, fixture, "duplicate release components")
+			})
+		}
+	}
+
+	t.Run("negative-release-identity/explicit-delimiter", func(t *testing.T) {
+		opts := matrixOptions("app", 3, "non-stack")
+		fixture := filepath.Join(t.TempDir(), opts.Name)
+		if err := Scaffold(fixture, opts); err != nil {
+			t.Fatal(err)
+		}
+		replaceFixtureText(t, fixture, ".hiroba.yaml", "packages/matrix-app: package-matrix-app", "packages/matrix-app: package--components--bad")
+		assertSyncRejectedWithoutWrites(t, workflows, python, fixture, "--components--")
+	})
 }
 
 // TestVerifyWorkflowMatrix checks every generated tree against an external candidate or exact production checkout.
@@ -94,6 +167,7 @@ func TestVerifyWorkflowMatrix(t *testing.T) {
 			}
 		}
 	}
+	verifyReleaseIdentityNegatives(t, workflows, python)
 }
 
 // TestPrepareCanonicalMatrix regenerates embedded generated outputs with the

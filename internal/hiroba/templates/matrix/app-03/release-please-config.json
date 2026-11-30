@@ -12,8 +12,18 @@
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,
       "extra-files": [
-        "../extension.yaml"
-      ]
+        {
+          "type": "generic",
+          "path": "/extension.yaml"
+        },
+        {
+          "type": "yaml",
+          "path": "/.hiroba.yaml",
+          "jsonpath": "$.components.extension.version"
+        }
+      ],
+      "component": "extension",
+      "include-v-in-tag": false
     },
     "packages/__HIROBA_NAME__": {
       "release-type": "simple",
@@ -23,7 +33,8 @@
       "extra-files": [
         "package.yaml"
       ],
-      "component": "package-__HIROBA_NAME__"
+      "component": "package-__HIROBA_NAME__",
+      "include-v-in-tag": false
     },
     "templates/__HIROBA_NAME__": {
       "release-type": "simple",
@@ -33,13 +44,23 @@
       "extra-files": [
         "template.yaml"
       ],
-      "component": "template-__HIROBA_NAME__"
+      "component": "template-__HIROBA_NAME__",
+      "include-v-in-tag": false
     },
     "ui": {
       "release-type": "node",
       "changelog-path": "CHANGELOG.md",
       "bump-minor-pre-major": true,
-      "bump-patch-for-minor-pre-major": true
+      "bump-patch-for-minor-pre-major": true,
+      "extra-files": [
+        {
+          "type": "yaml",
+          "path": "/.hiroba.yaml",
+          "jsonpath": "$.components.ui.version"
+        }
+      ],
+      "component": "ui",
+      "include-v-in-tag": false
     }
   }
 }

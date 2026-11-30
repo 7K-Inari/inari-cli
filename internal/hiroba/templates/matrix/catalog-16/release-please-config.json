@@ -14,7 +14,8 @@
       "extra-files": [
         "package.yaml"
       ],
-      "component": "package-__HIROBA_NAME__"
+      "component": "package-__HIROBA_NAME__",
+      "include-v-in-tag": false
     },
     "tests/smoke": {
       "release-type": "simple",
@@ -24,7 +25,8 @@
       "extra-files": [
         "suite.yaml"
       ],
-      "component": "smoke-__HIROBA_NAME__-smoke"
+      "component": "smoke-__HIROBA_NAME__-smoke",
+      "include-v-in-tag": false
     }
   }
 }
