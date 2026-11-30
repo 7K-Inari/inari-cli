@@ -485,6 +485,20 @@ func TestNormalizeOptionsRejectsReservedObservabilityPack(t *testing.T) {
 	}
 }
 
+func TestScaffoldRejectsReleaseComponentDelimiterBeforeWriting(t *testing.T) {
+	opts := Options{Name: "matrix--components--app", Type: "app", Archetype: "non-stack"}
+	if _, err := normalizeOptions(opts); err == nil || !strings.Contains(err.Error(), "--components--") {
+		t.Fatalf("reserved release-please delimiter error = %v, want delimiter rejection", err)
+	}
+	target := filepath.Join(t.TempDir(), opts.Name)
+	if err := Scaffold(target, opts); err == nil || !strings.Contains(err.Error(), "--components--") {
+		t.Fatalf("scaffold delimiter error = %v, want delimiter rejection", err)
+	}
+	if _, err := os.Lstat(target); !os.IsNotExist(err) {
+		t.Fatalf("rejected scaffold created target %q: %v", target, err)
+	}
+}
+
 func TestAddTreeRejectsDuplicateDestination(t *testing.T) {
 	files := map[string]fileSpec{}
 	if err := addTree(files, "templates/common", ""); err != nil {

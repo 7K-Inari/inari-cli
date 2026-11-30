@@ -350,6 +350,19 @@ func TestHirobaInitRequiresArchetype(t *testing.T) {
 	}
 }
 
+func TestHirobaInitRejectsReleaseComponentDelimiterBeforeWriting(t *testing.T) {
+	dir := t.TempDir()
+	name := "matrix--components--app"
+	root := NewRootCmd("dev", "none", "now", &bytes.Buffer{}, &bytes.Buffer{})
+	root.SetArgs([]string{"hiroba", "init", name, "--archetype", "non-stack", "--dir", dir})
+	if err := root.Execute(); err == nil || !strings.Contains(err.Error(), "--components--") {
+		t.Fatalf("reserved release-please delimiter error = %v, want delimiter rejection", err)
+	}
+	if _, err := os.Lstat(filepath.Join(dir, name)); !os.IsNotExist(err) {
+		t.Fatalf("rejected command created target directory: %v", err)
+	}
+}
+
 func TestHirobaInitStackArchetypeIncludesLifecycle(t *testing.T) {
 	dir := t.TempDir()
 	root := NewRootCmd("dev", "none", "now", &bytes.Buffer{}, &bytes.Buffer{})
