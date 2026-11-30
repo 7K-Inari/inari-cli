@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: 7K-Hiroba/workflows
-          ref: f092eab6bb07de64a2d6f2e35ac4c65fca794f76 # v2.0.3
+          ref: 4c3bc67f00b05025c55c0ca9efee0aa01f3afef5 # v2.2.0
           path: .hiroba/workflows
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with: {go-version: "1.26.3", cache: false}
@@ -46,7 +46,7 @@ jobs:
           git -C "$fixture" commit -qm "generated chartless KRO fixture"
       - name: Reconcile install and upgrade in one fresh cluster
         env:
-          WORKFLOW_SHA: f092eab6bb07de64a2d6f2e35ac4c65fca794f76
+          WORKFLOW_SHA: 4c3bc67f00b05025c55c0ca9efee0aa01f3afef5
           HIROBA_CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
         run: .hiroba/workflows/scripts/run-stack-lifecycle.sh --root "$RUNNER_TEMP/qa-kro"
       - name: Bind generator and generated fixture identities

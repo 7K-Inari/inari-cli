@@ -45,7 +45,7 @@ func TestHirobaInitFullAppOffline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(caller), "@f092eab6bb07de64a2d6f2e35ac4c65fca794f76 # v2.0.3") {
+	if !strings.Contains(string(caller), "@4c3bc67f00b05025c55c0ca9efee0aa01f3afef5 # v2.2.0") {
 		t.Errorf("workflow pin is not the immutable production release: %s", caller)
 	}
 	if strings.Contains(out.String(), "warning") || strings.Contains(errOut.String(), "warning") {
@@ -333,8 +333,8 @@ func TestEdgeWorkflowIsDispatchOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"ref: f092eab6bb07de64a2d6f2e35ac4c65fca794f76 # v2.0.3",
-		"WORKFLOW_SHA: f092eab6bb07de64a2d6f2e35ac4c65fca794f76",
+		"ref: 4c3bc67f00b05025c55c0ca9efee0aa01f3afef5 # v2.2.0",
+		"WORKFLOW_SHA: 4c3bc67f00b05025c55c0ca9efee0aa01f3afef5",
 	} {
 		if !strings.Contains(string(scaffold), want) {
 			t.Fatalf("stack scaffold workflow lost the signed producer pin %q", want)

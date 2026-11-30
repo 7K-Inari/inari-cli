@@ -14,7 +14,8 @@
       "extra-files": [
         "package.yaml"
       ],
-      "component": "package-__HIROBA_NAME__"
+      "component": "package-__HIROBA_NAME__",
+      "include-v-in-tag": false
     }
   }
 }

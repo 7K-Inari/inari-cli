@@ -14,7 +14,8 @@
       "extra-files": [
         "Chart.yaml"
       ],
-      "component": "chart-__HIROBA_NAME__"
+      "component": "chart-__HIROBA_NAME__",
+      "include-v-in-tag": false
     },
     "packages/__HIROBA_NAME__": {
       "release-type": "simple",
@@ -24,7 +25,8 @@
       "extra-files": [
         "package.yaml"
       ],
-      "component": "package-__HIROBA_NAME__"
+      "component": "package-__HIROBA_NAME__",
+      "include-v-in-tag": false
     },
     "templates/__HIROBA_NAME__": {
       "release-type": "simple",
@@ -34,7 +36,8 @@
       "extra-files": [
         "template.yaml"
       ],
-      "component": "template-__HIROBA_NAME__"
+      "component": "template-__HIROBA_NAME__",
+      "include-v-in-tag": false
     }
   }
 }

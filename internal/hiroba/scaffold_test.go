@@ -232,6 +232,15 @@ func TestFullMatrixContentContracts(t *testing.T) {
 	}
 }
 
+func TestFullAppReleaseIdentityContract(t *testing.T) {
+	opts := matrixOptions("app", 31, "non-stack")
+	target := filepath.Join(t.TempDir(), opts.Name)
+	if err := Scaffold(target, opts); err != nil {
+		t.Fatal(err)
+	}
+	assertReleaseContract(t, opts, readTree(t, target))
+}
+
 func TestStackCallerDocumentsMergeTreeEvidence(t *testing.T) {
 	target := filepath.Join(t.TempDir(), "matrix-app")
 	if err := Scaffold(target, Options{Name: "matrix-app", Type: "app", Archetype: "stack"}); err != nil {
@@ -383,15 +392,67 @@ func assertReleaseContract(t *testing.T, opts Options, tree goldenTree) {
 		t.Errorf("%s mask %d releaseComponents = %#v, want %#v", opts.Type, optionMask(opts), config.ReleaseComponents, expected)
 	}
 
+	effectivePlugin := opts.WithPlugin || opts.Type == "extension"
+	expectedPackages := make(map[string]string, len(expected)+2)
+	for path, identity := range expected {
+		expectedPackages[path] = identity
+	}
+	if effectivePlugin {
+		expectedPackages["extension"] = "extension"
+	}
+	if opts.WithUI {
+		expectedPackages["ui"] = "ui"
+	}
+
 	var releasePlease struct {
-		Packages map[string]struct {
-			Component string `json:"component"`
+		IncludeComponentInTag bool   `json:"include-component-in-tag"`
+		IncludeVInTag         bool   `json:"include-v-in-tag"`
+		TagSeparator          string `json:"tag-separator"`
+		Packages              map[string]struct {
+			Component     string `json:"component"`
+			IncludeVInTag *bool  `json:"include-v-in-tag"`
+			ExtraFiles    []any  `json:"extra-files"`
 		} `json:"packages"`
 	}
 	if err := json.Unmarshal([]byte(tree["release-please-config.json"].Content), &releasePlease); err != nil {
 		t.Fatalf("parse release-please config: %v", err)
 	}
-	for path, identity := range expected {
+	if !releasePlease.IncludeComponentInTag || !releasePlease.IncludeVInTag || releasePlease.TagSeparator != "-v" {
+		t.Errorf("%s mask %d global release tag settings = component:%t v:%t separator:%q, want true/true/-v", opts.Type, optionMask(opts), releasePlease.IncludeComponentInTag, releasePlease.IncludeVInTag, releasePlease.TagSeparator)
+	}
+	for _, forbidden := range []string{`"release-as"`, `"linked-versions"`} {
+		if strings.Contains(tree["release-please-config.json"].Content, forbidden) {
+			t.Errorf("%s mask %d release-please config contains forbidden %s", opts.Type, optionMask(opts), forbidden)
+		}
+	}
+	if len(releasePlease.Packages) != len(expectedPackages) {
+		t.Errorf("%s mask %d release-please package count = %d, want %d", opts.Type, optionMask(opts), len(releasePlease.Packages), len(expectedPackages))
+	}
+	identities := map[string]string{}
+	for path, component := range releasePlease.Packages {
+		if _, ok := expectedPackages[path]; !ok {
+			t.Errorf("%s mask %d release-please added unexpected package %s", opts.Type, optionMask(opts), path)
+		}
+		if previous, exists := identities[component.Component]; exists {
+			t.Errorf("%s mask %d duplicate independent release identity %q at %s and %s", opts.Type, optionMask(opts), component.Component, previous, path)
+		} else if component.Component != "" {
+			identities[component.Component] = path
+		}
+	}
+
+	var manifest map[string]string
+	if err := json.Unmarshal([]byte(tree[".release-please-manifest.json"].Content), &manifest); err != nil {
+		t.Fatalf("parse release-please manifest: %v", err)
+	}
+	if len(manifest) != len(expectedPackages) {
+		t.Errorf("%s mask %d release-please manifest entry count = %d, want %d", opts.Type, optionMask(opts), len(manifest), len(expectedPackages))
+	}
+	for path := range manifest {
+		if _, ok := expectedPackages[path]; !ok {
+			t.Errorf("%s mask %d release-please manifest added unexpected package %s", opts.Type, optionMask(opts), path)
+		}
+	}
+	for path, identity := range expectedPackages {
 		component, ok := releasePlease.Packages[path]
 		if !ok {
 			t.Errorf("%s mask %d release-please omitted %s", opts.Type, optionMask(opts), path)
@@ -400,9 +461,46 @@ func assertReleaseContract(t *testing.T, opts Options, tree goldenTree) {
 		if component.Component != identity {
 			t.Errorf("%s mask %d release-please component for %s = %q, want %q", opts.Type, optionMask(opts), path, component.Component, identity)
 		}
+		if component.IncludeVInTag == nil || *component.IncludeVInTag {
+			t.Errorf("%s mask %d release-please package %s include-v-in-tag = %v, want explicit false", opts.Type, optionMask(opts), path, component.IncludeVInTag)
+		}
+		version, ok := manifest[path]
+		if !ok || version == "" {
+			t.Errorf("%s mask %d release-please manifest omitted version for %s", opts.Type, optionMask(opts), path)
+			continue
+		}
+		versionPrefix := "v"
+		if component.IncludeVInTag != nil && !*component.IncludeVInTag {
+			versionPrefix = ""
+		}
+		actualTag := identity + releasePlease.TagSeparator + versionPrefix + version
+		expectedTag := identity + "-v" + version
+		if actualTag != expectedTag {
+			t.Errorf("%s mask %d release tag for %s = %q, want manifest-derived %q", opts.Type, optionMask(opts), path, actualTag, expectedTag)
+		}
+		for _, malformed := range []string{identity + "-vv" + version, "v" + version, version} {
+			if actualTag == malformed {
+				t.Errorf("%s mask %d release tag for %s resolved to ambiguous %q", opts.Type, optionMask(opts), path, malformed)
+			}
+		}
+	}
+	if effectivePlugin {
+		extension := releasePlease.Packages["extension"]
+		rootGeneric := map[string]any{"type": "generic", "path": "/extension.yaml"}
+		foundRootGeneric := false
+		for _, extraFile := range extension.ExtraFiles {
+			if reflect.DeepEqual(extraFile, rootGeneric) {
+				foundRootGeneric = true
+			}
+			if extraFile == "../extension.yaml" {
+				t.Errorf("%s mask %d extension retains legacy parent-relative updater", opts.Type, optionMask(opts))
+			}
+		}
+		if !foundRootGeneric {
+			t.Errorf("%s mask %d extension omitted root generic extension.yaml updater", opts.Type, optionMask(opts))
+		}
 	}
 
-	effectivePlugin := opts.WithPlugin || opts.Type == "extension"
 	if effectivePlugin || opts.WithUI {
 		if config.Compatibility == nil || config.Compatibility.Matrix != "ci/compatibility-matrix.json" {
 			t.Errorf("%s mask %d omitted compatibility declaration for independent extension components", opts.Type, optionMask(opts))

@@ -16,8 +16,8 @@ import (
 )
 
 const (
-	WorkflowSHA     = "f092eab6bb07de64a2d6f2e35ac4c65fca794f76"
-	WorkflowVersion = "v2.0.3"
+	WorkflowSHA     = "4c3bc67f00b05025c55c0ca9efee0aa01f3afef5"
+	WorkflowVersion = "v2.2.0"
 )
 
 var (
