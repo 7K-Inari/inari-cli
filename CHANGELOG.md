@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/7K-Inari/inari-cli/compare/v0.5.0...v0.5.1) (2026-12-11)
+
+
+### Miscellaneous Chores
+
+* **deps:** update module golang.org/x/net to v0.64.0 [security] ([#64](https://github.com/7K-Inari/inari-cli/issues/64)) ([70c5ba7](https://github.com/7K-Inari/inari-cli/commit/70c5ba73652ea8ee11122567e5f0dc7bf93cbe92))
+
 ## [0.5.0](https://github.com/7K-Inari/inari-cli/compare/v0.4.2...v0.5.0) (2026-11-30)
 
 
