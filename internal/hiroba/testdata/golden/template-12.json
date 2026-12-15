@@ -113,7 +113,7 @@
   },
   "charts/matrix-app/values.yaml": {
     "mode": 420,
-    "content": "replicaCount: 1\nimage:\n  repository: nginxinc/nginx-unprivileged\n  tag: \"1.29.4\"\n  digest: \"sha256:c38007e929d1d368ea26df1b696bfc5655e274db11f755fad63c25950a157423\"\n  pullPolicy: IfNotPresent\nservice:\n  type: ClusterIP\n  port: 8080\nobservability:\n  enabled: false\n  rules:\n    enabled: false\nresources:\n  requests:\n    cpu: 25m\n    memory: 32Mi\n  limits:\n    cpu: 200m\n    memory: 128Mi\n"
+    "content": "replicaCount: 1\nimage:\n  repository: nginxinc/nginx-unprivileged\n  tag: \"1.31.7\"\n  digest: \"sha256:c38007e929d1d368ea26df1b696bfc5655e274db11f755fad63c25950a157423\"\n  pullPolicy: IfNotPresent\nservice:\n  type: ClusterIP\n  port: 8080\nobservability:\n  enabled: false\n  rules:\n    enabled: false\nresources:\n  requests:\n    cpu: 25m\n    memory: 32Mi\n  limits:\n    cpu: 200m\n    memory: 128Mi\n"
   },
   "ci/chart_schema.yaml": {
     "mode": 420,
