@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/7K-Inari/inari-cli/compare/v0.5.1...v0.5.2) (2026-12-17)
+
+
+### Miscellaneous Chores
+
+* **deps:** update module k8s.io/client-go to v0.38.0 ([#66](https://github.com/7K-Inari/inari-cli/issues/66)) ([e1f7ce1](https://github.com/7K-Inari/inari-cli/commit/e1f7ce1d4262da75c0b67bdd843e3c78615f08d7))
+
 ## [0.5.1](https://github.com/7K-Inari/inari-cli/compare/v0.5.0...v0.5.1) (2026-12-15)
 
 
