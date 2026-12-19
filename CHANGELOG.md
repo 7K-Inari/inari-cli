@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/7K-Inari/inari-cli/compare/v0.5.2...v0.5.3) (2026-12-19)
+
+
+### Miscellaneous Chores
+
+* **deps:** update golangci/golangci-lint-action action to v10 ([#70](https://github.com/7K-Inari/inari-cli/issues/70)) ([7135dbb](https://github.com/7K-Inari/inari-cli/commit/7135dbb175f8e4323768843d75298b6878ac8f0c))
+
 ## [0.5.2](https://github.com/7K-Inari/inari-cli/compare/v0.5.1...v0.5.2) (2026-12-17)
 
 
