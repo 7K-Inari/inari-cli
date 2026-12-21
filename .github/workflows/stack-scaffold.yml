@@ -15,7 +15,7 @@ jobs:
           ref: 4c3bc67f00b05025c55c0ca9efee0aa01f3afef5 # v2.2.0
           path: .hiroba/workflows
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with: {go-version: stable, cache: false}
+        with: {go-version-file: go.mod, cache: false}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with: {python-version: "3.11"}
       - run: pip install --requirement .hiroba/workflows/requirements-dev.txt
