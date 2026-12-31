@@ -3,7 +3,7 @@ module github.com/7K-Inari/inari-cli
 go 1.27.0
 
 require (
-	github.com/7K-Inari/inari-api v0.9.0
+	github.com/7K-Inari/inari-api v0.10.0-1ad5b4b
 	github.com/AlecAivazis/survey/v2 v2.3.7
 	github.com/Masterminds/semver/v3 v3.5.0
 	github.com/google/uuid v1.6.0

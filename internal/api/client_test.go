@@ -65,7 +65,7 @@ func TestNewRefreshesExpiredToken(t *testing.T) {
 	if !sawRefresh {
 		t.Fatal("expected a refresh_token grant")
 	}
-	rsp, err := c.OAS.ListClustersWithResponse(t.Context(), "acme")
+	rsp, err := c.OAS.ListClustersWithResponse(t.Context(), "acme", &oas.ListClustersParams{})
 	if err != nil {
 		t.Fatalf("ListClusters() error = %v", err)
 	}
