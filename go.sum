@@ -2,6 +2,10 @@ github.com/7K-Inari/inari-api v0.9.0 h1:AvKk8fv6ZxrEF+sM9TEsLdG1bpFZ0wstSo2MKTSy
 github.com/7K-Inari/inari-api v0.9.0/go.mod h1:TnbfVS2ffi7bSF+2EYi3IVfF7v5Lb+iwHEs+f7EyCXI=
 github.com/7K-Inari/inari-api v0.10.0-1ad5b4b h1:M33q5uAsAjcxBisySoYe/+hTAvE9a2VU8uTToGhlE0M=
 github.com/7K-Inari/inari-api v0.10.0-1ad5b4b/go.mod h1:TnbfVS2ffi7bSF+2EYi3IVfF7v5Lb+iwHEs+f7EyCXI=
+github.com/7K-Inari/inari-api v0.10.0-1ad5b4b.0.20261231105022-f66e466a5d07 h1:k/jqPAvtZciV1UPx6y/WN7UtHpiUbl7r/yClIkpibNE=
+github.com/7K-Inari/inari-api v0.10.0-1ad5b4b.0.20261231105022-f66e466a5d07/go.mod h1:TnbfVS2ffi7bSF+2EYi3IVfF7v5Lb+iwHEs+f7EyCXI=
+github.com/7K-Inari/inari-api v0.10.0-5c9dd74 h1:6xoQ0QRgJJZOpEV2MeAWYH+qChWDiujmKaJ+HgKRmRA=
+github.com/7K-Inari/inari-api v0.10.0-5c9dd74/go.mod h1:TnbfVS2ffi7bSF+2EYi3IVfF7v5Lb+iwHEs+f7EyCXI=
 github.com/AlecAivazis/survey/v2 v2.3.7 h1:6I/u8FvytdGsgonrYsVn2t8t4QiRnh6QSTqkkhIiSjQ=
 github.com/AlecAivazis/survey/v2 v2.3.7/go.mod h1:xUTIdE4KCOIjsBAE1JYsUPoCqYdZ1reCfTwbto0Fduo=
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=

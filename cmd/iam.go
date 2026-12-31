@@ -315,5 +315,8 @@ func printIAMApply(opts *GlobalOptions, outcome *oas.IAMApplyOutcome) error {
 	fmt.Fprintf(opts.Out, "Revision: %d\n", outcome.Revision)
 	fmt.Fprintf(opts.Out, "Plan hash: %s\n", outcome.PlanHash)
 	fmt.Fprintf(opts.Out, "Projection state: %s\n", outcome.ProjectionState)
+	if outcome.ApprovalId != nil && *outcome.ApprovalId != "" {
+		fmt.Fprintf(opts.Out, "Approval request: %s\n", *outcome.ApprovalId)
+	}
 	return nil
 }
