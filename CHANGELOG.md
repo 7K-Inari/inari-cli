@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.0](https://github.com/7K-Inari/inari-cli/compare/v0.5.3...v0.6.0) (2026-12-31)
+
+
+### Features
+
+* **iam:** add plan apply simulate and effective access commands ([8223093](https://github.com/7K-Inari/inari-cli/commit/8223093a8c026d2edd51e92a4162fedca94d5876))
+* **iam:** add plan apply simulate and effective access commands ([d1dc652](https://github.com/7K-Inari/inari-cli/commit/d1dc65268452a0f7583653b72e69ab8aeacf2040))
+* report IAM approval requests ([ab5caf3](https://github.com/7K-Inari/inari-cli/commit/ab5caf3d0a214a3e355eefd4377dbedfb7de3cac))
+* report IAM approval requests ([4b3c141](https://github.com/7K-Inari/inari-cli/commit/4b3c141000de9a30a2d342c01c374c5cdabd8f06))
+
 ## [0.5.3](https://github.com/7K-Inari/inari-cli/compare/v0.5.2...v0.5.3) (2026-12-23)
 
 
