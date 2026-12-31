@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/7K-Inari/inari-api/gen/go/oas"
 )
 
 func TestIAMPlanCommand(t *testing.T) {
@@ -100,6 +102,24 @@ func TestIAMApplyCommand(t *testing.T) {
 	}
 	if response["revision"] != float64(8) || response["projectionState"] != "pending_projection" {
 		t.Fatalf("apply output = %#v", response)
+	}
+}
+
+func TestIAMApplyPrintsApprovalRequest(t *testing.T) {
+	approvalID := "approval-123"
+	out := &bytes.Buffer{}
+	opts := &GlobalOptions{Out: out}
+	outcome := &oas.IAMApplyOutcome{
+		Revision:        7,
+		PlanHash:        "sha256:plan",
+		ProjectionState: "pending_approval",
+		ApprovalId:      &approvalID,
+	}
+	if err := printIAMApply(opts, outcome); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "Approval request: approval-123") {
+		t.Fatalf("apply output = %q, want approval request ID", out.String())
 	}
 }
 
