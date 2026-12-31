@@ -100,7 +100,7 @@ func newClusterListCmd(opts *GlobalOptions) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			rsp, err := client.OAS.ListClustersWithResponse(cmd.Context(), cc.Tenant)
+			rsp, err := client.OAS.ListClustersWithResponse(cmd.Context(), cc.Tenant, &oas.ListClustersParams{})
 			if err != nil {
 				return err
 			}
